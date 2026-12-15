@@ -55,11 +55,12 @@ enum ResultListExport {
 
             switch effectiveStyle {
             case .excerpt:
-                var snippet = file.snippet(around: highlightTerms)
-                if highlight {
-                    // Obsidian, Pandoc and the built-in conversion show ==text== highlighted.
-                    snippet = ObsidianMarkdown.markMatches(snippet, terms: highlightTerms)
-                }
+                // The excerpt is plain text cut from the note, possibly in the middle of
+                // code or markup: escape it, so Pandoc never reads `\n` as LaTeX or
+                // `:::` as a div. Obsidian, Pandoc and the built-in conversion show
+                // ==text== highlighted.
+                let plain = file.snippet(around: highlightTerms)
+                let snippet = ObsidianMarkdown.literal(plain, highlighting: highlight ? highlightTerms : [])
                 if !snippet.isEmpty {
                     lines.append("")
                     lines.append("> \(snippet)")

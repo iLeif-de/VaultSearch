@@ -99,6 +99,10 @@ struct DocumentConverter {
 
     // MARK: Pandoc
 
+    /// Pandoc's Markdown reader for exports. `-raw_tex`: Obsidian shows `\command`
+    /// as text, so Pandoc must not hand it to LaTeX (a stray `\n` broke PDF exports).
+    static let pandocReader = "markdown+mark+hard_line_breaks-yaml_metadata_block-raw_tex"
+
     private func runPandoc(_ pandoc: URL, markdown: String, title: String, format: ExportFormat,
                            engine: ExternalTools.PDFEngine?, resourceFolders: [URL], output: URL) async throws {
         let input = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).md")
@@ -108,7 +112,7 @@ struct DocumentConverter {
         let startsWithHeading = markdown.drop(while: \.isWhitespace).hasPrefix("# ")
         var arguments = [
             input.path,
-            "--from", "markdown+mark+hard_line_breaks-yaml_metadata_block",
+            "--from", Self.pandocReader,
             "--standalone",
             "--resource-path", resourceFolders.map(\.path).joined(separator: ":"),
             "--metadata", startsWithHeading ? "pagetitle=\(title)" : "title=\(title)",

@@ -94,6 +94,11 @@ struct MarkdownHTMLTests {
         #expect(!html.contains("---"))
     }
 
+    @Test func backslashEscapesShowTheCharacter() {
+        let html = ObsidianMarkdown.html(fromMarkdown: #"a \*b\* \[x\] \\n \<b\> \==c\=="#)
+        #expect(html.contains(#"a *b* [x] \n &lt;b&gt; ==c=="#))
+    }
+
     @Test func escapesHTMLAndKeepsCodeLiteral() {
         let html = ObsidianMarkdown.html(fromMarkdown: "a <b> & `x **y**`\n```\n<tag>\n```")
         #expect(html.contains("a &lt;b&gt; &amp; <code>x **y**</code>"))
@@ -147,6 +152,19 @@ struct ResultListExportTests {
         #expect(!links.contains(">"))
     }
 
+    /// Excerpts are cut from note text, so they may hold stray Markdown or LaTeX
+    /// (`\n`, `:::`). They must reach Pandoc as plain text.
+    @Test func excerptsAreLiteralText() {
+        let note = makeNote("Shell", content: #"Use `printf "%s\n"` and ::: or *stars* [x] $5 <b> #tag"#)
+        for forVault in [true, false] {
+            let markdown = ResultListExport.markdown(
+                query: "printf", files: [note], highlightTerms: ["printf"],
+                style: .excerpt, forVault: forVault, highlight: true
+            )
+            #expect(markdown.contains(##"> Use ==printf== "%s\\n" and \:\:\: or stars \[x\] \$5 \<b\> \#tag"##))
+        }
+    }
+
     @Test func fileNameIsSafe() {
         let name = ResultListExport.fileName(for: #"tag:a/b "x" #y|z"#, date: TestClock.now)
         #expect(name.hasPrefix("VaultSearch "))
@@ -159,6 +177,12 @@ struct ResultListExportTests {
 
 @Suite("Export: tools and templates")
 struct ExportToolTests {
+    /// Obsidian shows `\command` as text, so Pandoc must not pass it on to LaTeX.
+    @Test func pandocReadsWithoutRawTeX() {
+        #expect(DocumentConverter.pandocReader.hasSuffix("-raw_tex"))
+        #expect(DocumentConverter.pandocReader.hasPrefix("markdown+mark+hard_line_breaks"))
+    }
+
     @Test func engineKinds() {
         let url = URL(fileURLWithPath: "/bin/true")
         #expect(ExternalTools.PDFEngine(name: "xelatex", url: url).isLaTeX)

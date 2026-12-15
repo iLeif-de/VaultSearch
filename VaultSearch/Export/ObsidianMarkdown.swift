@@ -33,6 +33,38 @@ enum ObsidianMarkdown {
         return text
     }
 
+    /// Characters that Markdown, Pandoc (raw LaTeX, fenced divs, citations, math) or
+    /// Obsidian give a meaning. `literal` puts a backslash in front of each.
+    private static let markdownSpecials: Set<Character> = Set(#"\`*_[]<>#=~^$|{}!@&:"#)
+
+    /// Plain text (such as an excerpt) as Markdown that shows exactly this text,
+    /// with the search terms wrapped in `==…==`.
+    static func literal(_ text: String, highlighting terms: [String] = []) -> String {
+        func escaped(_ part: Substring) -> String {
+            var result = ""
+            for character in part {
+                if markdownSpecials.contains(character) { result.append("\\") }
+                result.append(character)
+            }
+            return result
+        }
+        let terms = terms.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let alternatives = terms.sorted { $0.count > $1.count }.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
+        guard !terms.isEmpty, let regex = try? NSRegularExpression(pattern: alternatives, options: [.caseInsensitive]) else {
+            return escaped(text[...])
+        }
+        let ns = text as NSString
+        var result = ""
+        var last = 0
+        for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            result += escaped(ns.substring(with: NSRange(location: last, length: match.range.location - last))[...])
+            result += "==" + escaped(ns.substring(with: match.range)[...]) + "=="
+            last = match.range.location + match.range.length
+        }
+        result += escaped(ns.substring(from: last)[...])
+        return result
+    }
+
     /// Wraps the search terms in `==…==`. Code, link targets, URLs, HTML tags and
     /// existing highlights stay untouched, so the Markdown keeps working.
     static func markMatches(_ markdown: String, terms: [String]) -> String {
@@ -245,6 +277,11 @@ enum ObsidianMarkdown {
         var codes: [String] = []
         var working = replace("`([^`]+)`", in: text) { groups in
             codes.append("<code>\(escape(groups[1]))</code>")
+            return "\u{1}\(codes.count - 1)\u{1}"
+        }
+        // Backslash escapes: the character itself, without its Markdown meaning.
+        working = replace(#"\\([!-/:-@\[-`{-~])"#, in: working) { groups in
+            codes.append(escape(groups[1]))
             return "\u{1}\(codes.count - 1)\u{1}"
         }
         working = replace(#"!\[([^\]]*)\]\(<?([^)>]+)>?\)"#, in: working) { groups in

@@ -30,7 +30,31 @@ enum ObsidianMarkdown {
         text = replace(#"(?m)^(\s*>\s*)\[!(\w+)\][+-]?[ \t]*"#, in: text) { groups in
             "\(groups[1])**\(groups[2].capitalized)** "
         }
-        return text
+        return dropMissingLocalResources(text)
+    }
+
+    /// Removes `src`/`href` attributes of raw HTML that point at local files which do
+    /// not exist, such as the temporary files Word refers to in pasted HTML. Pandoc's
+    /// HTML export would stop at them. Code, web addresses and relative paths stay.
+    static func dropMissingLocalResources(_ markdown: String) -> String {
+        guard markdown.contains("src") || markdown.contains("href") else { return markdown }
+        let attribute = #"\s+(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))"#
+        // Code spans and fenced blocks are matched first and kept as they are.
+        let pattern = "(?s)(```.*?```|`[^`\n]*`)|" + attribute
+        return replace(pattern, in: markdown) { groups in
+            if !groups[1].isEmpty { return groups[1] }
+            let value = [groups[2], groups[3], groups[4]].first { !$0.isEmpty } ?? ""
+            // Checked the way Pandoc reads it: "file:" removed, "%20" not decoded.
+            let path: String
+            if value.lowercased().hasPrefix("file:") {
+                path = String(value.dropFirst(5))
+            } else if value.hasPrefix("/") {
+                path = value
+            } else {
+                return groups[0]
+            }
+            return FileManager.default.fileExists(atPath: path) ? groups[0] : ""
+        }
     }
 
     /// Characters that Markdown, Pandoc (raw LaTeX, fenced divs, citations, math) or

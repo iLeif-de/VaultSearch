@@ -31,6 +31,39 @@ struct ObsidianMarkdownTests {
                 == "> **Warning** Careful\n> text")
     }
 
+    /// HTML pasted from Word points at temporary files that are long gone;
+    /// Pandoc's HTML export stops at the first one it cannot embed.
+    @Test func missingLocalResourcesInHTMLAreDropped() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vs \(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let image = folder.appendingPathComponent("image.png")
+        try Data([0]).write(to: image)
+        let input = """
+        <link rel=File-List
+        href="file:////Users/x/Office/TemporaryItems/msohtmlclip/clip_filelist.xml">
+        <img src='/gone/clip_image001.png' alt="a">
+        <img src="\(image.path)"> <img src="file://\(image.path)"> <img src="local.png">
+        <img src="\(image.absoluteString)" alt="encoded"> <a href="https://example.com/x.png">web</a>
+        `<img src="/gone/inline.png">`
+        ```html
+        <img src="/gone/block.png">
+        ```
+        """
+        let result = ObsidianMarkdown.portable(input, resolveAttachment: noAttachments)
+        #expect(!result.contains("clip_filelist"))
+        #expect(result.contains("<link rel=File-List>"))
+        #expect(result.contains(#"<img alt="a">"#))
+        #expect(result.contains("<img src=\"\(image.path)\">"))
+        #expect(result.contains("<img src=\"file://\(image.path)\">"))
+        #expect(result.contains(#"<img src="local.png">"#))
+        // Pandoc does not decode "%20" in file URLs, so it could not embed this one.
+        #expect(result.contains(#"<img alt="encoded">"#))
+        #expect(result.contains(#"href="https://example.com/x.png""#))
+        #expect(result.contains(#"`<img src="/gone/inline.png">`"#))
+        #expect(result.contains(#"<img src="/gone/block.png">"#))
+    }
+
     @Test func attachmentResolverSearchesTheWholeVault() throws {
         let vault = try TemporaryFolder()
         defer { vault.cleanUp() }

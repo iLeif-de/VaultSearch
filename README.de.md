@@ -50,7 +50,7 @@ cd VaultSearch
 open VaultSearch.xcodeproj
 ```
 
-In Xcode **Product ▸ Run** (⌘R) wählen, oder **Product ▸ Archive** für eine fertige Fassung. Dafür wird Xcode 27 oder neuer benötigt. Beim ersten Start wählst du deinen Vault-Ordner.
+Unter **Signing & Capabilities** dein Team wählen; eine Apple ID mit dem kostenlosen Personal Team reicht. Dann **Product ▸ Run** (⌘R) wählen, oder **Product ▸ Archive** für eine fertige Fassung. Dafür wird Xcode 27 oder neuer benötigt. Beim ersten Start wählst du deinen Vault-Ordner.
 
 **Product ▸ Test** (⌘U) führt die Tests aus. Wer die App ohne eigene Notizen ausprobieren möchte, wählt den Beispiel-Vault in [`docs/demo-vault`](docs/demo-vault).
 

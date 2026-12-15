@@ -51,7 +51,7 @@ cd VaultSearch
 open VaultSearch.xcodeproj
 ```
 
-In Xcode choose **Product ▸ Run** (⌘R), or **Product ▸ Archive** for a release build. Xcode 27 or later is required. When it starts, choose your vault folder.
+Under **Signing & Capabilities**, choose your team; an Apple ID with the free Personal Team is enough. Then choose **Product ▸ Run** (⌘R), or **Product ▸ Archive** for a release build. Xcode 27 or later is required. When it starts, choose your vault folder.
 
 **Product ▸ Test** (⌘U) runs the unit tests. To try the app without your own notes, choose the sample vault in [`docs/demo-vault`](docs/demo-vault).
 

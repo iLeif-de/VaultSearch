@@ -10,7 +10,8 @@
   <a href="docs/user-guide.md">User Guide</a> ·
   <a href="docs/benutzerhandbuch.md">Benutzerhandbuch (Deutsch)</a> ·
   <a href="docs/automation.md">Automation</a> ·
-  <a href="docs/development.md">Developer Guide</a>
+  <a href="docs/development.md">Developer Guide</a> ·
+  <a href="README.de.md">Deutsch</a>
 </p>
 
 ---
@@ -81,7 +82,7 @@ The full syntax is in the [User Guide](docs/user-guide.md#search-syntax) and und
 
 This is a private hobby project, built in my spare time. It is provided as is, without any warranty and without support: I do not promise that it is free of errors, that it will be maintained, or that issues and questions will be answered. Use it at your own risk and back up your data first.
 
-*Deutsch:* Privates Hobbyprojekt, ohne Gewähr und ohne Support. Die Nutzung erfolgt auf eigene Gefahr.
+*Deutsch:* Privates Hobbyprojekt, ohne Gewähr und ohne Support. Die Nutzung erfolgt auf eigene Gefahr. Mehr dazu in der [deutschen Beschreibung](README.de.md#ohne-gewähr-ohne-support).
 
 ## License
 

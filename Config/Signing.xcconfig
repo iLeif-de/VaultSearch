@@ -1,0 +1,19 @@
+// Signing for the VaultSearch app target.
+//
+// The team ID is personal and is not part of the repository. To sign with your
+// own team, create Config/Signing.local.xcconfig (ignored by Git) containing:
+//
+//     DEVELOPMENT_TEAM = YOURTEAMID
+//     VAULTSEARCH_BUNDLE_ID = com.yourname.VaultSearch
+//
+// An Apple ID with the free Personal Team in Xcode is enough. The second line
+// is needed when you build with your own team: a bundle identifier can be
+// registered by one team only, and the default one is taken.
+//
+// Without a team the app still builds, but Shortcuts and Siri cannot run its
+// actions (ad-hoc builds list them, but the system refuses to run them).
+
+DEVELOPMENT_TEAM =
+VAULTSEARCH_BUNDLE_ID = com.leifjp.VaultSearch
+
+#include? "Signing.local.xcconfig"

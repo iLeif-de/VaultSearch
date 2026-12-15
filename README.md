@@ -51,7 +51,14 @@ cd VaultSearch
 open VaultSearch.xcodeproj
 ```
 
-Under **Signing & Capabilities**, choose your team; an Apple ID with the free Personal Team is enough. Then choose **Product ▸ Run** (⌘R), or **Product ▸ Archive** for a release build. Xcode 27 or later is required. When it starts, choose your vault folder.
+**Signing:** Shortcuts and Siri only run the app's actions when it is signed with a development team. An Apple ID with the free Personal Team in Xcode is enough. Create `Config/Signing.local.xcconfig` (ignored by Git) with your team ID and a bundle identifier of your own:
+
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+VAULTSEARCH_BUNDLE_ID = com.yourname.VaultSearch
+```
+
+The identifier must be your own, because the default one is already registered by another team. Then choose **Product ▸ Run** (⌘R), or **Product ▸ Archive** for a release build. Xcode 27 or later is required. When it starts, choose your vault folder.
 
 **Product ▸ Test** (⌘U) runs the unit tests. To try the app without your own notes, choose the sample vault in [`docs/demo-vault`](docs/demo-vault).
 
